@@ -1,6 +1,7 @@
 // JWT auth middleware
 
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../config/secret.js';
 
 // verify jwt token
 export const authenticate = (req, res, next) => {
@@ -11,7 +12,7 @@ export const authenticate = (req, res, next) => {
       return res.status(401).json({ error: 'Access denied. No token provided.' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+    const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {

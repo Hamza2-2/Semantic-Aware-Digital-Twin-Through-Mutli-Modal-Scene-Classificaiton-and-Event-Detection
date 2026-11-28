@@ -46,20 +46,24 @@ adminSchema.methods.comparePassword = function (candidatePassword) {
 
 const Admin = mongoose.model('Admin', adminSchema);
 
-// create default admin if missing
+// create the first admin from .env values
 Admin.seedAdmin = async function () {
-  const existing = await this.findOne({ username: 'admin' });
-  if (!existing) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    const keyHash = crypto.pbkdf2Sync('1212', salt, 100000, 64, 'sha512').toString('hex');
-    await this.create({
-      username: 'admin',
-      password: '1234',
-      role: 'admin',
-      adminKey: `${salt}:${keyHash}`
-    });
-    console.log('Default admin seeded (admin / 1234)');
+  const username = (process.env.ADMIN_USERNAME || 'admin').toLowerCase();
+  const { ADMIN_PASSWORD, ADMIN_KEY } = process.env;
+  if (await this.findOne({ username })) return;
+  if (!ADMIN_PASSWORD || !ADMIN_KEY || ADMIN_PASSWORD.length < 8 || ADMIN_KEY.length < 8) {
+    console.log('No admin account yet. Set ADMIN_PASSWORD and ADMIN_KEY (8+ characters) in .env');
+    return;
   }
+  const salt = crypto.randomBytes(16).toString('hex');
+  const keyHash = crypto.pbkdf2Sync(ADMIN_KEY, salt, 100000, 64, 'sha512').toString('hex');
+  await this.create({
+    username,
+    password: ADMIN_PASSWORD,
+    role: 'admin',
+    adminKey: `${salt}:${keyHash}`
+  });
+  console.log(`Admin account created: ${username}`);
 };
 
 export default Admin;

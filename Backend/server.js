@@ -1,9 +1,9 @@
 // Express server setup and route mounting
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
 import helmet from 'helmet';
-import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import connectDB from './config/database.js';
@@ -22,8 +22,6 @@ import devicesRoutes from './routes/devices.js';
 import eventsRoutes from './routes/events.js';
 import locationsRoutes from './routes/locations.js';
 import authRoutes from './routes/auth.js';
-
-dotenv.config();
 
 const app = express();
 

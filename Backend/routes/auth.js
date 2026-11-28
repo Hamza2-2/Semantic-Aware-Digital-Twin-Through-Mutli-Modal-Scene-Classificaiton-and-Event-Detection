@@ -4,12 +4,11 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import Admin from '../models/Admin.js';
 import { authenticate } from '../middleware/auth.js';
+import { JWT_SECRET } from '../config/secret.js';
 
 const router = express.Router();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'mvats-secret-key';
-
-// create default admin if missing
+// create the first admin if missing
 Admin.seedAdmin().catch(err => console.error('Admin seed error:', err.message));
 
 router.post('/login', async (req, res) => {
